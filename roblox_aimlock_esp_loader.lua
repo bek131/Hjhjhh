@@ -1,5 +1,5 @@
--- SCRIPT LOADER PARA ROBLOX AIMLOCK ESP
--- Converte o script em um loader que pode ser executado de forma simples
+-- SCRIPT LOADER PARA ROBLOX AIMLOCK ESP - VERSÃO OTIMIZADA (RÁPIDA)
+-- Aimlock ultra-responsivo com suavização ajustável
 
 local function LoadAimlockESP()
     -- Serviços do Roblox
@@ -24,7 +24,7 @@ local function LoadAimlockESP()
     local FOVRadius = 150 
     local MaxFOV = 500
     local MinFOV = 50
-    local Smoothing = 0.5 
+    local Smoothing = 0.8  -- AUMENTADO PARA MAIS RESPONSIVIDADE
 
     -- Tabela para rastrear e limpar os Highlights do ESP
     local ActiveHighlights = {}
@@ -126,7 +126,7 @@ local function LoadAimlockESP()
     -- Painel Principal
     local MainFrame = Instance.new("Frame")
     MainFrame.Name = "MainFrame"
-    MainFrame.Size = UDim2.new(0, 380, 0, 340)
+    MainFrame.Size = UDim2.new(0, 380, 0, 360)
     MainFrame.Position = UDim2.new(0.35, 0, 0.3, 0)
     MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
     MainFrame.BorderSizePixel = 0
@@ -267,7 +267,7 @@ local function LoadAimlockESP()
     AimModeButton.Size = UDim2.new(0, 240, 0, 40)
     AimModeButton.Position = UDim2.new(0, 20, 0, 120)
     AimModeButton.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    AimModeButton.Text = "Alvo: CABEÇA (SUAVE)"
+    AimModeButton.Text = "Alvo: CABEÇA (RÁPIDO)"
     AimModeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
     AimModeButton.Font = Enum.Font.SourceSansBold
     AimModeButton.TextSize = 14
@@ -281,7 +281,7 @@ local function LoadAimlockESP()
     SmoothLabel.Size = UDim2.new(0, 240, 0, 20)
     SmoothLabel.Position = UDim2.new(0, 20, 0, 175)
     SmoothLabel.BackgroundTransparency = 1
-    SmoothLabel.Text = "Velocidade Puxada (Cabeça): 50%"
+    SmoothLabel.Text = "Velocidade de Aim: 80%"
     SmoothLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
     SmoothLabel.Font = Enum.Font.SourceSans
     SmoothLabel.TextSize = 14
@@ -313,11 +313,22 @@ local function LoadAimlockESP()
     SmoothBtnCorner.CornerRadius = UDim.new(1, 0)
     SmoothBtnCorner.Parent = SmoothButton
 
+    local LockSpeedLabel = Instance.new("TextLabel")
+    LockSpeedLabel.Size = UDim2.new(0, 240, 0, 15)
+    LockSpeedLabel.Position = UDim2.new(0, 20, 0, 235)
+    LockSpeedLabel.BackgroundTransparency = 1
+    LockSpeedLabel.Text = "🔴 AIMLOCK: NÃO TRAVA"
+    LockSpeedLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+    LockSpeedLabel.Font = Enum.Font.SourceSans
+    LockSpeedLabel.TextSize = 12
+    LockSpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+    LockSpeedLabel.Parent = AimPage
+
     local ESPToggle = Instance.new("TextButton")
     ESPToggle.Size = UDim2.new(0, 240, 0, 45)
     ESPToggle.Position = UDim2.new(0, 20, 0, 20)
     ESPToggle.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
-    ESPToggle.Text = "ESP Caixas/Linhas: DESATIVADO"
+    ESPToggle.Text = "ESP: DESATIVADO"
     ESPToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
     ESPToggle.Font = Enum.Font.SourceSansBold
     ESPToggle.TextSize = 15
@@ -371,8 +382,8 @@ local function LoadAimlockESP()
                 local Percentage = math.clamp((MousePos - TrackPos) / TrackWidth, 0, 1)
                 
                 SmoothButton.Position = UDim2.new(Percentage, -8, 0.5, -8)
-                Smoothing = math.clamp(Percentage, 0.05, 1.0)
-                SmoothLabel.Text = "Velocidade Puxada (Cabeça): " .. math.round(Percentage * 100) .. "%"
+                Smoothing = math.clamp(Percentage, 0.3, 1.0)  -- MÍNIMO 0.3 PARA MAIS VELOCIDADE
+                SmoothLabel.Text = "Velocidade de Aim: " .. math.round(Percentage * 100) .. "%"
             end
         end
     end)
@@ -389,7 +400,7 @@ local function LoadAimlockESP()
             SmoothTrack.Visible = false
         else
             TargetPartName = "Head"
-            AimModeButton.Text = "Alvo: CABEÇA (SUAVE)"
+            AimModeButton.Text = "Alvo: CABEÇA (RÁPIDO)"
             SmoothLabel.Visible = true
             SmoothTrack.Visible = true
         end
@@ -446,11 +457,15 @@ local function LoadAimlockESP()
             AimlockToggle.Text = "Aimlock: ATIVADO"
             AimlockToggle.BackgroundColor3 = Color3.fromRGB(40, 180, 40)
             FOVCircle.Visible = true
+            LockSpeedLabel.Text = "🟢 AIMLOCK: TRAVANDO"
+            LockSpeedLabel.TextColor3 = Color3.fromRGB(100, 255, 100)
         else
             TargetPlayer = nil
             AimlockToggle.Text = "Aimlock: DESATIVADO"
             AimlockToggle.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
             FOVCircle.Visible = false
+            LockSpeedLabel.Text = "🔴 AIMLOCK: NÃO TRAVA"
+            LockSpeedLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
         end
     end)
 
@@ -458,10 +473,10 @@ local function LoadAimlockESP()
         local NewState = not ESPEnabled
         ToggleESP(NewState)
         if ESPEnabled then
-            ESPToggle.Text = "ESP Caixas/Linhas: ATIVADO"
+            ESPToggle.Text = "ESP: ATIVADO"
             ESPToggle.BackgroundColor3 = Color3.fromRGB(40, 180, 40)
         else
-            ESPToggle.Text = "ESP Caixas/Linhas: DESATIVADO"
+            ESPToggle.Text = "ESP: DESATIVADO"
             ESPToggle.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
         end
     end)
@@ -558,7 +573,7 @@ local function LoadAimlockESP()
     end)
 
     ----------------------------------------------------------------
-    -- SISTEMA DE AIMLOCK COM CÂMERA (VERSÃO FUNCIONAL CORRIGIDA)
+    -- SISTEMA DE AIMLOCK ULTRA-RÁPIDO (VERSÃO OTIMIZADA)
     ----------------------------------------------------------------
     RunService.RenderStepped:Connect(function()
         if FOVCircle.Visible then
@@ -573,7 +588,6 @@ local function LoadAimlockESP()
             if TargetPlayer and TargetPlayer.Character then
                 local TargetPart = TargetPlayer.Character:FindFirstChild(TargetPartName)
                 if TargetPart then
-                    -- MÉTODO CORRIGIDO: Manipulação direta da câmera (funciona melhor no Roblox)
                     local TargetPosition = TargetPart.Position
                     local CurrentCFrame = Camera.CFrame
                     local CameraPosition = CurrentCFrame.Position
@@ -582,15 +596,16 @@ local function LoadAimlockESP()
                     local DirectionToTarget = (TargetPosition - CameraPosition).Unit
                     local CurrentDirection = CurrentCFrame.LookVector
                     
-                    -- Aplica suavização interpolando as direções
-                    local SmoothFactor = Smoothing
+                    -- OTIMIZAÇÃO: Velocidade de movimento adaptativa
+                    local MovementFactor = Smoothing
+                    
                     if TargetPartName == "Head" then
-                        -- Movimento suave para a cabeça
-                        SmoothFactor = math.clamp(Smoothing, 0.01, 0.3)
-                        local NewDirection = (CurrentDirection + (DirectionToTarget - CurrentDirection) * SmoothFactor).Unit
+                        -- Modo CABEÇA: Rápido com interpolação
+                        -- Quanto maior o Smoothing, mais rápido gruda (0.3 a 1.0)
+                        local NewDirection = (CurrentDirection:Lerp(DirectionToTarget, MovementFactor)).Unit
                         Camera.CFrame = CFrame.new(CameraPosition, CameraPosition + NewDirection)
                     else
-                        -- Movimento mais direto para o peito (instantâneo)
+                        -- Modo PEITO: Instantâneo, trava o alvo imediatamente
                         Camera.CFrame = CFrame.new(CameraPosition, TargetPosition)
                     end
                 end
@@ -599,6 +614,8 @@ local function LoadAimlockESP()
     end)
 
     print("✅ Script Aimlock ESP Carregado com Sucesso!")
+    print("🎯 Aimlock Ultra-Rápido ativado!")
+    print("💡 Dica: Aumentar 'Velocidade de Aim' para mais responsividade")
 end
 
 -- Executa o loader

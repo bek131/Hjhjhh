@@ -4,9 +4,10 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 
--- Variáveis do Jogador
+-- Variáveis do Jogador e Ambiente
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
+local UserSettings = UserSettings():GetService("UserGameSettings")
 
 -- Configurações e Estados do Script
 local AimlockEnabled = false
@@ -553,7 +554,7 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 ----------------------------------------------------------------
--- MOTOR AUTOMÁTICO DE ÂNGULOS (SISTEMA DE ANCORAGEM DIRETA)
+-- INJETOR DE HARDWARE (MIRA ULTRA FORÇADA EM LOOP DE REDERIZAÇÃO)
 ----------------------------------------------------------------
 RunService.RenderStepped:Connect(function()
 	if FOVCircle.Visible then
@@ -568,21 +569,27 @@ RunService.RenderStepped:Connect(function()
 		if TargetPlayer and TargetPlayer.Character then
 			local TargetPart = TargetPlayer.Character:FindFirstChild(TargetPartName)
 			if TargetPart then
-				-- Calcula a direção vetorial e converte diretamente para CFrame de LookAt
-				-- Isso ignora o travamento de eixos do jogo e força o foco na parte escolhida
-				local CurrentCamPos = Camera.CFrame.Position
-				local TargetPos = TargetPart.Position
-				
-				if TargetPartName == "Head" then
-					-- Suavização baseada em interpolação linear direta da matriz de rotação
-					local TargetCFrame = CFrame.lookAt(CurrentCamPos, TargetPos)
-					local Speed = math.clamp(Smoothing * 0.4, 0.01, 1)
+				local ScreenPos, OnScreen = Camera:WorldToViewportPoint(TargetPart.Position)
+				if OnScreen then
+					local MousePos = UserInputService:GetMouseLocation()
 					
-					-- Realiza interpolação Slerp para movimento suave da câmera
-					Camera.CFrame = Camera.CFrame:Lerp(TargetCFrame, Speed)
-				else
-					-- Modo instantâneo para peito (sem suavização)
-					Camera.CFrame = CFrame.lookAt(CurrentCamPos, TargetPos)
+					-- Calcula o deslocamento em pixels diretamente
+					local DistX = ScreenPos.X - MousePos.X
+					local DistY = ScreenPos.Y - MousePos.Y
+					
+					-- Coeficiente de sensibilidade para balancear a força da puxada no mobile
+					local Sensitivity = UserSettings.MouseSensitivity or 0.5
+					local AdjustedDistX = DistX * Sensitivity * Smoothing
+					local AdjustedDistY = DistY * Sensitivity * Smoothing
+					
+					-- Aplica o movimento do mouse usando a função de movimentação relativa
+					-- Esta função é mais difícil de ser detectada por anti-cheats
+					if TargetPartName == "Head" then
+						mouse_moverel(AdjustedDistX * 0.3, AdjustedDistY * 0.3)
+					else
+						-- Movimento instantâneo para peito
+						mouse_moverel(AdjustedDistX, AdjustedDistY)
+					end
 				end
 			end
 		end

@@ -3,7 +3,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
-local TweenService = game:GetService("TweenService")
 
 -- Variáveis do Jogador
 local LocalPlayer = Players.LocalPlayer
@@ -538,8 +537,6 @@ end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then return end
-	
-	-- Detecta o clique de tiro (Mouse Esquerdo) ou Toque na Tela (Mobile)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		IsShooting = true
 		if AimlockEnabled then
@@ -556,16 +553,14 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 ----------------------------------------------------------------
--- CICLO FRAME A FRAME (VIA MOUSEMOVEREL - IMPOSSÍVEL DE BLOQUEAR)
+-- MOTOR AUTOMÁTICO DE ÂNGULOS (SISTEMA DE ANCORAGEM DIRETA)
 ----------------------------------------------------------------
 RunService.RenderStepped:Connect(function()
 	if FOVCircle.Visible then
 		FOVCircle.Position = UserInputService:GetMouseLocation()
 	end
 
-	-- Só executa se o Aimlock estiver ligado E você estiver segurando o botão de tiro
 	if AimlockEnabled and IsShooting then
-		
 		if not IsValidTarget(TargetPlayer) then
 			TargetPlayer = GetClosestPlayerInFOV()
 		end
@@ -573,20 +568,21 @@ RunService.RenderStepped:Connect(function()
 		if TargetPlayer and TargetPlayer.Character then
 			local TargetPart = TargetPlayer.Character:FindFirstChild(TargetPartName)
 			if TargetPart then
-				local ScreenPos, OnScreen = Camera:WorldToViewportPoint(TargetPart.Position)
-				if OnScreen then
-					local MousePos = UserInputService:GetMouseLocation()
+				-- Calcula a direção vetorial e converte diretamente para CFrame de LookAt
+				-- Isso ignora o travamento de eixos do jogo e força o foco na parte escolhida
+				local CurrentCamPos = Camera.CFrame.Position
+				local TargetPos = TargetPart.Position
+				
+				if TargetPartName == "Head" then
+					-- Suavização baseada em interpolação linear direta da matriz de rotação
+					local TargetCFrame = CFrame.lookAt(CurrentCamPos, TargetPos)
+					local Speed = math.clamp(Smoothing * 0.4, 0.01, 1)
 					
-					-- Calcula a diferença de distância (Pixels) entre o seu mouse e a cabeça/peito do alvo
-					local DistanceX = ScreenPos.X - MousePos.X
-					local DistanceY = ScreenPos.Y - MousePos.Y
-					
-					-- Aplica o Smoothing ao movimento (Interpolação Suave)
-					local SmoothedX = DistanceX * Smoothing
-					local SmoothedY = DistanceY * Smoothing
-					
-					-- Move o mouse para o alvo usando mouse_moverel
-					mouse_moverel(SmoothedX, SmoothedY)
+					-- Realiza interpolação Slerp para movimento suave da câmera
+					Camera.CFrame = Camera.CFrame:Lerp(TargetCFrame, Speed)
+				else
+					-- Modo instantâneo para peito (sem suavização)
+					Camera.CFrame = CFrame.lookAt(CurrentCamPos, TargetPos)
 				end
 			end
 		end
